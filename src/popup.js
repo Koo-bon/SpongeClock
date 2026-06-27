@@ -1,4 +1,7 @@
-import { injectStyles, buildRoot, renderTimer } from './timer-view.js';
+import {
+  injectStyles, buildRoot, renderTimer,
+  stylesCSS, spongeSVG, PHASE_COLORS, PHASE_CAPTION,
+} from './timer-view.js';
 import { computeEndTimestamp } from './timer-core.js';
 
 const ITEM_H = 36;
@@ -40,26 +43,55 @@ function onScroll() {
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(recompute, 160);
 }
-$('hourCol').addEventListener('scroll', onScroll);
-$('minCol').addEventListener('scroll', onScroll);
+
+function attachColumn(col) {
+  col.addEventListener('scroll', onScroll);
+  // 휠 한 노치당 한 칸씩 부드럽게 (popup 전체 스크롤 방지)
+  col.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    col.scrollBy({ top: Math.sign(e.deltaY) * ITEM_H, behavior: 'smooth' });
+  }, { passive: false });
+  // 항목 클릭 시 그 값으로 선택
+  col.addEventListener('click', (e) => {
+    const item = e.target.closest('.item');
+    if (!item) return;
+    const idx = Array.prototype.indexOf.call(col.querySelectorAll('.item'), item);
+    if (idx >= 0) col.scrollTo({ top: idx * ITEM_H, behavior: 'smooth' });
+  });
+}
+attachColumn($('hourCol'));
+attachColumn($('minCol'));
 
 function tick() {
   renderTimer(timer, endTs - Date.now(), endTs > 0);
 }
 setInterval(tick, 250);
 
-$('pipBtn').onclick = () => {
-  if (!window.documentPictureInPicture) {
+$('pipBtn').onclick = async () => {
+  if (!('documentPictureInPicture' in window)) {
     $('note').textContent = '크게 보기는 Chrome 116 이상에서 동작합니다.';
     return;
   }
-  window.documentPictureInPicture.requestWindow({ width: 480, height: 360 }).then((w) => {
-    w.__SPONGE = { endTs, fontUrl };
+  try {
+    const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 360 });
+    w.__SPONGE = {
+      endTs,
+      css: stylesCSS(fontUrl),
+      faces: {
+        calm: spongeSVG('calm'),
+        warning: spongeSVG('warning'),
+        urgent: spongeSVG('urgent'),
+        done: spongeSVG('done'),
+      },
+      colors: PHASE_COLORS,
+      captions: PHASE_CAPTION,
+    };
     const s = w.document.createElement('script');
-    s.type = 'module';
     s.src = hasChrome ? chrome.runtime.getURL('src/pip.js') : 'pip.js';
-    w.document.body.appendChild(s);
-  }).catch(() => {});
+    (w.document.body || w.document.documentElement).appendChild(s);
+  } catch (e) {
+    $('note').textContent = 'PiP 오류: ' + (e && e.message ? e.message : e);
+  }
 };
 
 function init(stored) {

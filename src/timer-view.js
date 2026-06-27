@@ -47,11 +47,8 @@ export function spongeSVG(phase) {
   </svg>`;
 }
 
-export function injectStyles(doc, fontUrl) {
-  if (doc.getElementById('spongeclock-style')) return;
-  const style = doc.createElement('style');
-  style.id = 'spongeclock-style';
-  style.textContent = `
+export function stylesCSS(fontUrl) {
+  return `
     @font-face { font-family:'ChabTimer'; src:url('${fontUrl}') format('opentype'); font-display:swap; }
     html, body { margin:0; }
     .sc-timer {
@@ -69,13 +66,13 @@ export function injectStyles(doc, fontUrl) {
     .sc-timer .sc-logo { font-weight:600; letter-spacing:.5px; }
     .sc-timer .sc-time {
       font-family:'ChabTimer', sans-serif; font-weight:400; line-height:1;
-      font-variant-numeric:tabular-nums; letter-spacing:1px;
+      font-variant-numeric:tabular-nums; letter-spacing:0; white-space:nowrap;
     }
 
-    .sc-timer.mini { width:206px; padding:12px; border-radius:18px; border:3px solid #BBD400; }
-    .sc-timer.mini .sc-face { width:82px; }
+    .sc-timer.mini { width:206px; padding:10px; border-radius:18px; border:3px solid #BBD400; }
+    .sc-timer.mini .sc-face { width:78px; }
     .sc-timer.mini .sc-logo { font-size:11px; }
-    .sc-timer.mini .sc-time { font-size:62px; }
+    .sc-timer.mini .sc-time { font-size:46px; }
     .sc-timer.mini .sc-caption { font-size:12px; }
 
     .sc-timer.pip {
@@ -84,7 +81,7 @@ export function injectStyles(doc, fontUrl) {
     }
     .sc-timer.pip .sc-face { width:30vmin; margin-bottom:1vmin; }
     .sc-timer.pip .sc-logo { font-size:3.6vmin; }
-    .sc-timer.pip .sc-time { font-size:30vmin; }
+    .sc-timer.pip .sc-time { font-size:26vmin; }
     .sc-timer.pip .sc-caption { font-size:4.2vmin; margin-top:1vmin; }
 
     @keyframes sc-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
@@ -94,6 +91,13 @@ export function injectStyles(doc, fontUrl) {
     .sc-timer.phase-urgent .sc-face { animation:sc-shake .4s ease-in-out infinite; }
     .sc-timer.phase-done { animation:sc-blink .8s step-start infinite; }
   `;
+}
+
+export function injectStyles(doc, fontUrl) {
+  if (doc.getElementById('spongeclock-style')) return;
+  const style = doc.createElement('style');
+  style.id = 'spongeclock-style';
+  style.textContent = stylesCSS(fontUrl);
   (doc.head || doc.documentElement).appendChild(style);
 }
 
