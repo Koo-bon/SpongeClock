@@ -67,14 +67,67 @@ function tick() {
 }
 setInterval(tick, 250);
 
+// 활성 탭에 주입되어 PiP 창을 열고 독립적으로 도는 함수 (외부 스코프 참조 금지).
+function pipInject(data) {
+  if (!('documentPictureInPicture' in window)) return Promise.resolve('unsupported');
+  return window.documentPictureInPicture.requestWindow({ width: 480, height: 360 }).then(function (w) {
+    var d = w.document;
+    var st = d.createElement('style');
+    st.textContent = data.css;
+    (d.head || d.documentElement).appendChild(st);
+    d.title = 'SpongeClock';
+    var root = d.createElement('div');
+    root.className = 'sc-timer pip';
+    root.innerHTML =
+      '<div class="sc-face"></div>' +
+      '<div class="sc-time">--:--</div><div class="sc-caption"></div>';
+    (d.body || d.documentElement).appendChild(root);
+    var last = null;
+    function phaseOf(ms) {
+      if (ms <= 0) return 'done';
+      if (ms <= 30000) return 'urgent';
+      if (ms <= 120000) return 'warning';
+      return 'calm';
+    }
+    function fmt(ms) {
+      var o = ms < 0;
+      var s = Math.ceil(Math.abs(ms) / 1000);
+      var mm = String(Math.floor(s / 60)).padStart(2, '0');
+      var ss = String(s % 60).padStart(2, '0');
+      return (o ? '+' : '') + mm + ':' + ss;
+    }
+    function tick() {
+      var running = data.endTs > 0;
+      var ms = data.endTs - Date.now();
+      var ph = running ? phaseOf(ms) : 'calm';
+      var c = data.colors[ph];
+      root.style.backgroundColor = c.bg;
+      root.style.borderColor = c.border;
+      root.style.color = c.text;
+      if (last !== ph) { root.querySelector('.sc-face').innerHTML = data.faces[ph]; last = ph; }
+      root.querySelector('.sc-caption').style.color = c.label;
+      root.querySelector('.sc-time').textContent = running ? fmt(ms) : '--:--';
+      root.querySelector('.sc-caption').textContent = running ? data.captions[ph] : '목표시각을 정하세요';
+      root.className = 'sc-timer pip phase-' + ph;
+    }
+    tick();
+    setInterval(tick, 250);
+    return 'ok';
+  }).catch(function (e) { return 'err:' + (e && e.message ? e.message : e); });
+}
+
 $('pipBtn').onclick = async () => {
-  if (!('documentPictureInPicture' in window)) {
-    $('note').textContent = '크게 보기는 Chrome 116 이상에서 동작합니다.';
+  if (!hasChrome || !chrome.scripting) {
+    $('note').textContent = '크게 보기는 설치된 확장에서만 동작합니다.';
     return;
   }
   try {
-    const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 360 });
-    w.__SPONGE = {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || tab.id == null) {
+      $('note').textContent = '활성 탭을 찾을 수 없어요.';
+      return;
+    }
+    const data = {
       endTs,
       css: stylesCSS(fontUrl),
       faces: {
@@ -86,11 +139,23 @@ $('pipBtn').onclick = async () => {
       colors: PHASE_COLORS,
       captions: PHASE_CAPTION,
     };
-    const s = w.document.createElement('script');
-    s.src = hasChrome ? chrome.runtime.getURL('src/pip.js') : 'pip.js';
-    (w.document.body || w.document.documentElement).appendChild(s);
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: pipInject,
+      args: [data],
+    });
+    const r = results && results[0] && results[0].result;
+    if (r === 'ok') {
+      window.close();
+    } else if (r === 'unsupported') {
+      $('note').textContent = '크게 보기는 Chrome 116 이상에서 동작합니다.';
+    } else if (typeof r === 'string' && r.indexOf('err:') === 0) {
+      $('note').textContent = 'PiP 오류: ' + r.slice(4);
+    } else {
+      $('note').textContent = '이 페이지에선 열 수 없어요. 일반 웹페이지에서 시도해 주세요.';
+    }
   } catch (e) {
-    $('note').textContent = 'PiP 오류: ' + (e && e.message ? e.message : e);
+    $('note').textContent = '이 페이지(새 탭·크롬 설정 등)에선 불가해요. 일반 웹페이지를 열고 다시 시도해 주세요.';
   }
 };
 

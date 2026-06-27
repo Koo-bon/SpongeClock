@@ -56,31 +56,36 @@ export function stylesCSS(fontUrl) {
       font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color:#3d4a00; background-color:#E9F542;
       background-image:
-        radial-gradient(circle at 20% 28%, rgba(0,0,0,.07) 0 3px, transparent 4px),
-        radial-gradient(circle at 72% 58%, rgba(0,0,0,.05) 0 2px, transparent 3px),
-        radial-gradient(circle at 45% 82%, rgba(0,0,0,.05) 0 2px, transparent 3px),
-        radial-gradient(circle at 85% 25%, rgba(0,0,0,.04) 0 2px, transparent 3px);
+        radial-gradient(circle at 12% 22%, rgba(0,0,0,.05) 0 2.5px, transparent 3.5px),
+        radial-gradient(circle at 30% 70%, rgba(0,0,0,.04) 0 2px, transparent 3px),
+        radial-gradient(circle at 48% 30%, rgba(0,0,0,.045) 0 2px, transparent 3px),
+        radial-gradient(circle at 62% 78%, rgba(0,0,0,.04) 0 3px, transparent 4px),
+        radial-gradient(circle at 80% 20%, rgba(0,0,0,.05) 0 2px, transparent 3px),
+        radial-gradient(circle at 88% 55%, rgba(0,0,0,.04) 0 2.5px, transparent 3.5px),
+        radial-gradient(circle at 18% 50%, rgba(0,0,0,.035) 0 2px, transparent 3px),
+        radial-gradient(circle at 40% 90%, rgba(0,0,0,.04) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 45%, rgba(0,0,0,.035) 0 2px, transparent 3px),
+        radial-gradient(circle at 92% 86%, rgba(0,0,0,.04) 0 2px, transparent 3px),
+        radial-gradient(circle at 8% 82%, rgba(0,0,0,.04) 0 2px, transparent 3px),
+        radial-gradient(circle at 55% 12%, rgba(0,0,0,.035) 0 2px, transparent 3px);
       transition: background-color .4s, border-color .4s, color .4s;
     }
     .sc-timer .sc-face { display:block; margin:0 auto; }
-    .sc-timer .sc-logo { font-weight:600; letter-spacing:.5px; }
     .sc-timer .sc-time {
       font-family:'ChabTimer', sans-serif; font-weight:400; line-height:1;
       font-variant-numeric:tabular-nums; letter-spacing:0; white-space:nowrap;
     }
 
-    .sc-timer.mini { width:206px; padding:10px; border-radius:18px; border:3px solid #BBD400; }
-    .sc-timer.mini .sc-face { width:78px; }
-    .sc-timer.mini .sc-logo { font-size:11px; }
-    .sc-timer.mini .sc-time { font-size:46px; }
-    .sc-timer.mini .sc-caption { font-size:12px; }
+    .sc-timer.mini { width:214px; padding:10px 8px; border-radius:18px; border:3px solid #BBD400; }
+    .sc-timer.mini .sc-face { width:72px; }
+    .sc-timer.mini .sc-time { font-size:40px; }
+    .sc-timer.mini .sc-caption { font-size:12px; margin-top:8px; }
 
     .sc-timer.pip {
       width:100vw; height:100vh; border:none; overflow:hidden;
       display:flex; flex-direction:column; align-items:center; justify-content:center;
     }
     .sc-timer.pip .sc-face { width:30vmin; margin-bottom:1vmin; }
-    .sc-timer.pip .sc-logo { font-size:3.6vmin; }
     .sc-timer.pip .sc-time { font-size:26vmin; }
     .sc-timer.pip .sc-caption { font-size:4.2vmin; margin-top:1vmin; }
 
@@ -107,7 +112,6 @@ export function buildRoot(doc, sizeClass) {
   el.dataset.size = sizeClass;
   el.innerHTML = `
     <div class="sc-face"></div>
-    <div class="sc-logo">SPONGE CLUB</div>
     <div class="sc-time">--:--</div>
     <div class="sc-caption"></div>
   `;
@@ -124,7 +128,6 @@ export function renderTimer(root, remainingMs, running) {
     root.querySelector('.sc-face').innerHTML = spongeSVG(phase);
     root.dataset.facePhase = phase;
   }
-  root.querySelector('.sc-logo').style.color = c.label;
   root.querySelector('.sc-caption').style.color = c.label;
   root.querySelector('.sc-time').textContent = running ? formatRemaining(remainingMs) : '--:--';
   root.querySelector('.sc-caption').textContent =
