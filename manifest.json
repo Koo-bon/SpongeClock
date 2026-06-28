@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SpongeClock",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "발표용 스펀지 타이머 — 목표 시각까지 남은 시간을 PiP 창으로 항상 위에 띄우고, 다가올수록 스펀지가 빨개지며 놀랍니다.",
   "permissions": ["storage", "scripting", "activeTab"],
   "action": {

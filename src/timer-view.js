@@ -76,7 +76,7 @@ export function stylesCSS(fontUrl) {
       font-variant-numeric:tabular-nums; letter-spacing:0; white-space:nowrap;
     }
 
-    .sc-timer.mini { width:214px; padding:10px 8px; border-radius:18px; border:3px solid #BBD400; }
+    .sc-timer.mini { width:214px; padding:10px 8px; border-radius:18px; box-shadow:0 1px 6px rgba(0,0,0,.08); }
     .sc-timer.mini .sc-face { width:72px; }
     .sc-timer.mini .sc-time { font-size:40px; }
     .sc-timer.mini .sc-caption { font-size:12px; margin-top:8px; }
